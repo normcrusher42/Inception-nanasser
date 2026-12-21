@@ -1,39 +1,35 @@
-SRC = main.cpp \
+NAME = inception
+COMPOSE = docker compose -f srcs/docker-compose.yml
+DATA_DIR = /home/nanasser/data
 
-OBJ_PATH = obj/
+.PHONY: all up down stop start status logs clean fclean re
 
-NAME = template
+all: up
 
-CXX = c++
+up:
+	@mkdir -p $(DATA_DIR)/mariadb $(DATA_DIR)/wordpress
+	$(COMPOSE) up -d --build
 
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -I.
+down:
+	$(COMPOSE) down
 
-OBJ = $(SRC:%.cpp=$(OBJ_PATH)%.o)
+stop:
+	$(COMPOSE) stop
 
-# Color codes ✨
-WHITE = \033[0;37m
-BRED = \033[1;31m
-BWHITE = \033[1;37m
-BGREEN = \033[1;32m
-RESET = \033[0m
+start:
+	$(COMPOSE) start
 
-all: $(NAME)
+status:
+	$(COMPOSE) ps
 
-$(NAME) : $(OBJ)
-	@echo "$(WHITE)Compiling $(BWHITE)$(NAME)$(WHITE) program...$(RESET)"
-	@$(CXX) $(CXXFLAGS) $(OBJ) -o $(NAME)
-	@echo "$(BWHITE)$(NAME)$(WHITE) program is $(BGREEN)ready! $(RESET)✅"
-
-$(OBJ_PATH)%.o : %.cpp
-	@mkdir -p $(OBJ_PATH)
-	@echo "$(WHITE)Compiling $(BWHITE)$<$(WHITE) file...$(RESET)"
-	@$(CXX) $(CXXFLAGS) -c $< -o $@
+logs:
+	$(COMPOSE) logs -f
 
 clean:
-	@rm -rf $(OBJ_PATH)
-	@echo "$(BGREEN)cleaned like the blackhole you're getting if you DON'T GET TO COOKING$(WHITE)"
+	$(COMPOSE) down --rmi local
 
 fclean: clean
-	@rm -rf $(NAME)
+	$(COMPOSE) down -v
+	sudo rm -rf $(DATA_DIR)/mariadb/* $(DATA_DIR)/wordpress/*
 
-re: fclean $(NAME)
+re: fclean all
