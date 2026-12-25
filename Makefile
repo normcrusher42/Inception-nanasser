@@ -2,8 +2,6 @@ NAME = inception
 COMPOSE = docker compose -f srcs/docker-compose.yml
 DATA_DIR = /home/nanasser/data
 
-.PHONY: all up down stop start status logs clean fclean re
-
 all: up
 
 up:
@@ -33,3 +31,5 @@ fclean: clean
 	sudo rm -rf $(DATA_DIR)/mariadb/* $(DATA_DIR)/wordpress/*
 
 re: fclean all
+
+.PHONY: all up down stop start status logs clean fclean re
